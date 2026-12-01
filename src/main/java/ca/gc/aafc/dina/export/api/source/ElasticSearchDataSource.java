@@ -38,7 +38,7 @@ public class ElasticSearchDataSource {
 
   public ElasticSearchDataSource(DataExportConfig dataExportConfig, ElasticsearchClient client) {
     this.client = client;
-    this.esPageSize = ObjectUtils.defaultIfNull(dataExportConfig.getElasticSearchPageSize(), ES_DEFAULT_PAGE_SIZE);
+    this.esPageSize = ObjectUtils.getIfNull(dataExportConfig.getElasticSearchPageSize(), ES_DEFAULT_PAGE_SIZE);
   }
 
   public int getPageSize() {
@@ -55,7 +55,7 @@ public class ElasticSearchDataSource {
 
   /**
    * Search with ElasticSearch Point-in-time to go through multiple pages.
-   * <a href="https://www.elastic.co/guide/en/elasticsearch/reference/9.2/paginate-search-results.html#search-after">https://www.elastic.co/guide/en/elasticsearch/reference/9.2/paginate-search-results.html#search-after</a>
+   * <a href="https://www.elastic.co/docs/reference/elasticsearch/rest-apis/paginate-search-results">https://www.elastic.co/docs/reference/elasticsearch/rest-apis/paginate-search-results</a>
    *
    * For the next pages, {@link #searchAfter(String, String, List)} should be used.
    *
