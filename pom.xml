@@ -33,8 +33,8 @@
     <maven-checkstyle-plugin.version>3.4.0</maven-checkstyle-plugin.version>
     <checkstyle.version>10.17.0</checkstyle.version>
 
-    <dina-base-api.version>1.0</dina-base-api.version>
-    <elasticsearch-client.version>8.18.8</elasticsearch-client.version>
+    <dina-base-api.version>1.2</dina-base-api.version>
+    <elasticsearch-client.version>9.2.9</elasticsearch-client.version>
     <json-path.version>3.0.0</json-path.version>
     <zxing.version>3.5.1</zxing.version>
     <openhtml.version>1.0.10</openhtml.version>

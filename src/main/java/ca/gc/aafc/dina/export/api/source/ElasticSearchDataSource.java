@@ -55,7 +55,7 @@ public class ElasticSearchDataSource {
 
   /**
    * Search with ElasticSearch Point-in-time to go through multiple pages.
-   * <a href="https://www.elastic.co/guide/en/elasticsearch/reference/7.17/paginate-search-results.html#search-after">https://www.elastic.co/guide/en/elasticsearch/reference/7.17/paginate-search-results.html#search-after</a>
+   * <a href="https://www.elastic.co/guide/en/elasticsearch/reference/9.2/paginate-search-results.html#search-after">https://www.elastic.co/guide/en/elasticsearch/reference/9.2/paginate-search-results.html#search-after</a>
    *
    * For the next pages, {@link #searchAfter(String, String, List)} should be used.
    *
