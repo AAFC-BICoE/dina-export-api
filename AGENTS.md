@@ -27,7 +27,7 @@
 - The culture vial-top template targets Brady THT-163-499-3 stock (1.675 in liner, a 1 × 0.375 in rectangle plus a 0.375 in circle per label, 0.5 in repeat) on a Brady IP600 roll printer. Each label is its own 42.55×9.53 mm PDF page; the printer's gap sensor handles the spacing between labels. Update the layout and pagination tests if the stock changes.
 - The generated file is downloaded from `GET /api/v1/file/{uuid}`; the default download type is `LABEL`. Keep report/label generation and download behavior consistent when changing filenames or output formats.
 - Freemarker's configured loader is `classpath:/templates/`, while `ReportTemplateFileService` downloads templates to the configured template folder. Check how a template is made visible to Freemarker before assuming downloaded templates are available at render time.
-- `FreemarkerReportGeneratorIT` covers the culture vial-top label template and generates a PDF preview under `target/`; use it when changing that template's content or layout.
+- `FreemarkerReportGeneratorIT` covers the culture vial-top label template and generates a single and multi PDF preview under `target/`; use it when changing that template's content or layout.
 
 ## Validation
 
