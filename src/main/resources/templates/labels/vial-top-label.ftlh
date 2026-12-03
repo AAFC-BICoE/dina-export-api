@@ -80,7 +80,7 @@
 
     .sample-code {
       position: absolute;
-      left: 30.4mm;
+      left: 30.6mm;
       top: 0;
       box-sizing: border-box;
       width: 9.53mm;

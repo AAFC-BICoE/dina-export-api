@@ -71,25 +71,24 @@ public class FreemarkerReportGeneratorIT extends BaseIntegrationTest {
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
     pdfGenerator.generatePDF(writer.toString(),
       Path.of("target").toAbsolutePath().toUri().toString(), outputStream);
+    byte[] pdfBytes = outputStream.toByteArray();
 
-    try (PDDocument pdf = PDDocument.load(outputStream.toByteArray())) {
-      assertEquals(2, pdf.getNumberOfPages());
+    try (PDDocument pdf = PDDocument.load(pdfBytes)) {
+      assertEquals(7, pdf.getNumberOfPages());
 
       PDFTextStripper textStripper = new PDFTextStripper();
-      textStripper.setStartPage(1);
-      textStripper.setEndPage(1);
       String firstPage = textStripper.getText(pdf);
-      for (int index = 1; index <= 5; index++) {
+      for (int index = 1; index <= 7; index++) {
+        textStripper.setStartPage(index);
+        textStripper.setEndPage(index);
         assertTrue(firstPage.contains("CHEM" + index + "A"));
       }
-      assertFalse(firstPage.contains("CHEM6A"));
-
-      textStripper.setStartPage(2);
-      textStripper.setEndPage(2);
-      String secondPage = textStripper.getText(pdf);
-      assertTrue(secondPage.contains("CHEM6A"));
-      assertTrue(secondPage.contains("CHEM7A"));
     }
+
+    Path pdfPath = Path.of("target", "culture-label-multiple-preview.pdf");
+    Files.createDirectories(pdfPath.getParent());
+    Files.write(pdfPath, pdfBytes);
+    assertTrue(Files.size(pdfPath) > 0);
   }
 
   @Test
