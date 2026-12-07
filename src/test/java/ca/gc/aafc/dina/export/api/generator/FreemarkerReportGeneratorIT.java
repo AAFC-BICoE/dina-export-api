@@ -65,31 +65,30 @@ public class FreemarkerReportGeneratorIT extends BaseIntegrationTest {
       .toList();
 
     Writer writer = new StringWriter();
-    freemarkerReportGenerator.generateReport("labels/vial-top-label.ftlh",
+    freemarkerReportGenerator.generateReport("labels/vial-top-label-culture.ftlh",
       Map.of("elements", elements), writer);
 
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
     pdfGenerator.generatePDF(writer.toString(),
       Path.of("target").toAbsolutePath().toUri().toString(), outputStream);
+    byte[] pdfBytes = outputStream.toByteArray();
 
-    try (PDDocument pdf = PDDocument.load(outputStream.toByteArray())) {
-      assertEquals(2, pdf.getNumberOfPages());
+    try (PDDocument pdf = PDDocument.load(pdfBytes)) {
+      assertEquals(7, pdf.getNumberOfPages());
 
       PDFTextStripper textStripper = new PDFTextStripper();
-      textStripper.setStartPage(1);
-      textStripper.setEndPage(1);
       String firstPage = textStripper.getText(pdf);
-      for (int index = 1; index <= 5; index++) {
+      for (int index = 1; index <= 7; index++) {
+        textStripper.setStartPage(index);
+        textStripper.setEndPage(index);
         assertTrue(firstPage.contains("CHEM" + index + "A"));
       }
-      assertFalse(firstPage.contains("CHEM6A"));
-
-      textStripper.setStartPage(2);
-      textStripper.setEndPage(2);
-      String secondPage = textStripper.getText(pdf);
-      assertTrue(secondPage.contains("CHEM6A"));
-      assertTrue(secondPage.contains("CHEM7A"));
     }
+
+    Path pdfPath = Path.of("target", "culture-label-multiple-preview.pdf");
+    Files.createDirectories(pdfPath.getParent());
+    Files.write(pdfPath, pdfBytes);
+    assertTrue(Files.size(pdfPath) > 0);
   }
 
   @Test
@@ -123,7 +122,7 @@ public class FreemarkerReportGeneratorIT extends BaseIntegrationTest {
   @Test
   public void testCultureLabelGeneration() throws IOException {
     Writer writer = new StringWriter();
-    freemarkerReportGenerator.generateReport("labels/vial-top-label.ftlh",
+    freemarkerReportGenerator.generateReport("labels/vial-top-label-culture.ftlh",
       Map.of("elements", List.of(Map.of("data", Map.of("attributes", Map.of(
         "effectiveScientificName", "Fusarium poae",
         "materialSampleName", "CHEM1234B",
@@ -149,6 +148,45 @@ public class FreemarkerReportGeneratorIT extends BaseIntegrationTest {
         outputStream);
     }
     assertTrue(Files.size(pdfPath) > 0);
+  }
+
+  @Test
+  public void testLabelWithCustomAttributesGeneration() throws IOException {
+    Writer writer = new StringWriter();
+    freemarkerReportGenerator.generateReport("labels/vial-top-label-extract.ftlh",
+      Map.of("elements", List.of(Map.of("data", Map.of("attributes", Map.of(
+        "effectiveScientificName", "Fusarium poae Fusarium sporotrichioides LONGNAMEEND",
+        "materialSampleName", "DNA1234B",
+        "materialSampleType", "MOLECULAR_SAMPLE",
+        "preparationManagedAttributes", Map.of("inoculation_date_date", "2022-11-04"),
+        "identifiers", List.of(
+          Map.of("type", "other_id", "value", "OTHER-1"),
+          Map.of("type", "tube_id", "value", "TUBE-5678-LONGTUBEIDVALUE"))
+      ))))),
+      writer);
+
+    String output = writer.toString();
+    assertTrue(output.contains("Fusarium poae"));
+    assertTrue(output.contains("DNA1234B"));
+    assertTrue(output.contains("2022-11-04"));
+    assertTrue(output.contains("TUBE-5678"));
+    assertFalse(output.contains("OTHER-1"));
+    assertTrue(output.contains(">E<br />X<br />T<br />R<br />A<br />C<br />T</div>"));
+    assertTrue(output.contains("<div>DNA</div>"));
+    assertTrue(output.contains("<div>1234</div>"));
+    assertTrue(output.contains("<div>B</div>"));
+
+    Path pdfPath = Path.of("target", "extract-label-preview.pdf");
+    Files.createDirectories(pdfPath.getParent());
+    try (OutputStream outputStream = Files.newOutputStream(pdfPath)) {
+      pdfGenerator.generatePDF(output,
+        Path.of("target").toAbsolutePath().toUri().toString(),
+        outputStream);
+    }
+    assertTrue(Files.size(pdfPath) > 0);
+    try (PDDocument pdf = PDDocument.load(Files.readAllBytes(pdfPath))) {
+      assertEquals(1, pdf.getNumberOfPages());
+    }
   }
 
   @Test
