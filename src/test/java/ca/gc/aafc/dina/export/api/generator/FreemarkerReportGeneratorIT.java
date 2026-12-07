@@ -1,6 +1,7 @@
 package ca.gc.aafc.dina.export.api.generator;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.Test;
@@ -47,7 +48,7 @@ public class FreemarkerReportGeneratorIT extends BaseIntegrationTest {
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
     pdfGenerator.generatePDF(html, Path.of("target").toAbsolutePath().toUri().toString(), outputStream);
 
-    try (PDDocument pdf = PDDocument.load(outputStream.toByteArray())) {
+    try (PDDocument pdf = Loader.loadPDF(outputStream.toByteArray())) {
       assertEquals(80 * 72 / 25.4, pdf.getPage(0).getMediaBox().getWidth(), 0.1);
       assertEquals(30 * 72 / 25.4, pdf.getPage(0).getMediaBox().getHeight(), 0.1);
     }
@@ -73,7 +74,7 @@ public class FreemarkerReportGeneratorIT extends BaseIntegrationTest {
       Path.of("target").toAbsolutePath().toUri().toString(), outputStream);
     byte[] pdfBytes = outputStream.toByteArray();
 
-    try (PDDocument pdf = PDDocument.load(pdfBytes)) {
+    try (PDDocument pdf = Loader.loadPDF(pdfBytes)) {
       assertEquals(7, pdf.getNumberOfPages());
 
       PDFTextStripper textStripper = new PDFTextStripper();
@@ -184,7 +185,7 @@ public class FreemarkerReportGeneratorIT extends BaseIntegrationTest {
         outputStream);
     }
     assertTrue(Files.size(pdfPath) > 0);
-    try (PDDocument pdf = PDDocument.load(Files.readAllBytes(pdfPath))) {
+    try (PDDocument pdf = Loader.loadPDF(Files.readAllBytes(pdfPath))) {
       assertEquals(1, pdf.getNumberOfPages());
     }
   }

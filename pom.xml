@@ -37,7 +37,7 @@
     <elasticsearch-client.version>9.2.9</elasticsearch-client.version>
     <json-path.version>3.0.0</json-path.version>
     <zxing.version>3.5.4</zxing.version>
-    <openhtml.version>1.0.10</openhtml.version>
+    <openhtml.version>1.2.4</openhtml.version>
     <tika.version>3.2.3</tika.version>
     <org.mapstruct.version>1.6.3</org.mapstruct.version>
 
@@ -126,12 +126,12 @@
 
     <!-- PDF-->
     <dependency>
-      <groupId>com.openhtmltopdf</groupId>
+      <groupId>io.github.openhtmltopdf</groupId>
       <artifactId>openhtmltopdf-core</artifactId>
       <version>${openhtml.version}</version>
     </dependency>
     <dependency>
-      <groupId>com.openhtmltopdf</groupId>
+      <groupId>io.github.openhtmltopdf</groupId>
       <artifactId>openhtmltopdf-pdfbox</artifactId>
       <version>${openhtml.version}</version>
     </dependency>
