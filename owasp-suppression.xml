@@ -4,10 +4,6 @@
         <cpe>cpe:/a:pivotal_software:spring_security:5.4.5</cpe>
     </suppress>
     <suppress>
-        <notes>no untrusted source</notes>
-        <cve>CVE-2022-1471</cve>
-    </suppress>
-    <suppress>
         <notes>Used on localhost in tests only</notes>
         <cve>CVE-2021-32827</cve>
     </suppress>
@@ -51,5 +47,14 @@
     <suppress>
         <notes>Not applicable, no header set</notes>
         <cve>CVE-2026-22732</cve>
+    </suppress>
+    <suppress>
+        <notes>Spring Security 5</notes>
+        <cve>CVE-2018-1258</cve>
+    </suppress>
+    <suppress>
+        <notes>False positive: Spring Boot spring-boot-liquibase 4.0.9 was identified as Liquibase 4.0.9; resolved liquibase-core is 5.0.4.</notes>
+        <cpe>cpe:2.3:a:liquibase:liquibase:4.0.9:*:*:*:*:*:*:*</cpe>
+        <cve>CVE-2022-0839</cve>
     </suppress>
 </suppressions>
