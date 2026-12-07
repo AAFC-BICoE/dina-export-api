@@ -21,6 +21,7 @@ public class OpenhtmltopdfGenerator implements PDFGenerator {
     PdfRendererBuilder builder = new PdfRendererBuilder();
     builder.withHtmlContent(html, baseDocumentUri);
 
+    // Templates can override this fallback with an @page size declaration.
     builder.useDefaultPageSize(DEFAULT_PAGE_WIDTH, DEFAULT_PAGE_HEIGHT, DEFAULT_PAGE_UNIT);
     builder.toStream(os);
     builder.run();
