@@ -16,6 +16,7 @@
 - Keep report and label template changes in the corresponding resources under `src/main/resources/templates`.
 - Add or update focused tests for behavior changes. Unit tests use `*Test`; integration tests commonly use `*IT`.
 - Integration tests extending `BaseIntegrationTest` use the shared Spring test configuration and PostgreSQL Testcontainers initializer.
+- The application uses Jackson 3 (`tools.jackson.*`), but Log4j2 YAML configuration discovery requires the Jackson 2 compatibility module `com.fasterxml.jackson.dataformat:jackson-dataformat-yaml`; use the Spring Boot-managed version and do not replace it with the Jackson 3 artifact.
 
 ## Report and label generation
 
