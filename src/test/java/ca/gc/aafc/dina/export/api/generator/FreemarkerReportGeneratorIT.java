@@ -10,6 +10,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import ca.gc.aafc.dina.export.api.BaseIntegrationTest;
 import ca.gc.aafc.dina.export.api.DinaExportModuleApiLauncher;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -32,6 +33,9 @@ import lombok.Setter;
 
 @SpringBootTest(classes = {BaseIntegrationTest.TestConfig.class, DinaExportModuleApiLauncher.class })
 public class FreemarkerReportGeneratorIT extends BaseIntegrationTest {
+
+  private static final String CULTURE_TEMPLATE = "labels/vial-top-label-culture.ftlh";
+  private static final String EXTRACT_TEMPLATE = "labels/vial-top-label-extract.ftlh";
 
   @Inject
   private FreemarkerReportGenerator freemarkerReportGenerator;
@@ -56,23 +60,7 @@ public class FreemarkerReportGeneratorIT extends BaseIntegrationTest {
 
   @Test
   public void testCultureLabelsArePackedAcrossPages() throws IOException {
-    List<Map<String, Object>> elements = IntStream.rangeClosed(1, 7)
-      .mapToObj(index -> Map.<String, Object>of(
-        "data", Map.of("attributes", Map.of(
-          "effectiveScientificName", "Fusarium poae",
-          "materialSampleName", "CHEM" + index + "A",
-          "preparationDate", "2022-11-04",
-          "materialSampleType", "CULTURE_STRAIN"))))
-      .toList();
-
-    Writer writer = new StringWriter();
-    freemarkerReportGenerator.generateReport("labels/vial-top-label-culture.ftlh",
-      Map.of("elements", elements), writer);
-
-    ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-    pdfGenerator.generatePDF(writer.toString(),
-      Path.of("target").toAbsolutePath().toUri().toString(), outputStream);
-    byte[] pdfBytes = outputStream.toByteArray();
+    byte[] pdfBytes = generatePdf(CULTURE_TEMPLATE, multipleCultureLabelPayload());
 
     try (PDDocument pdf = Loader.loadPDF(pdfBytes)) {
       assertEquals(7, pdf.getNumberOfPages());
@@ -123,14 +111,7 @@ public class FreemarkerReportGeneratorIT extends BaseIntegrationTest {
   @Test
   public void testCultureLabelGeneration() throws IOException {
     Writer writer = new StringWriter();
-    freemarkerReportGenerator.generateReport("labels/vial-top-label-culture.ftlh",
-      Map.of("elements", List.of(Map.of("data", Map.of("attributes", Map.of(
-        "effectiveScientificName", "Fusarium poae",
-        "materialSampleName", "CHEM1234B",
-        "preparationDate", "2022-11-04",
-        "materialSampleType", "CULTURE_STRAIN"
-      ))))),
-      writer);
+    freemarkerReportGenerator.generateReport(CULTURE_TEMPLATE, cultureLabelPayload(), writer);
 
     String output = writer.toString();
     assertTrue(output.contains("Fusarium poae"));
@@ -154,17 +135,7 @@ public class FreemarkerReportGeneratorIT extends BaseIntegrationTest {
   @Test
   public void testLabelWithCustomAttributesGeneration() throws IOException {
     Writer writer = new StringWriter();
-    freemarkerReportGenerator.generateReport("labels/vial-top-label-extract.ftlh",
-      Map.of("elements", List.of(Map.of("data", Map.of("attributes", Map.of(
-        "effectiveScientificName", "Fusarium poae Fusarium sporotrichioides LONGNAMEEND",
-        "materialSampleName", "DNA1234B",
-        "materialSampleType", "MOLECULAR_SAMPLE",
-        "preparationManagedAttributes", Map.of("inoculation_date_date", "2022-11-04"),
-        "identifiers", List.of(
-          Map.of("type", "other_id", "value", "OTHER-1"),
-          Map.of("type", "tube_id", "value", "TUBE-5678-LONGTUBEIDVALUE"))
-      ))))),
-      writer);
+    freemarkerReportGenerator.generateReport(EXTRACT_TEMPLATE, extractLabelPayload(), writer);
 
     String output = writer.toString();
     assertTrue(output.contains("Fusarium poae"));
@@ -197,6 +168,65 @@ public class FreemarkerReportGeneratorIT extends BaseIntegrationTest {
       () -> freemarkerReportGenerator.generateReport("unsafe_demo.ftlh",
       Map.of(), writer));
     assertTrue(tEx.getMessage().contains("not allowed in the template for security reasons"));
+  }
+
+  /**
+   * Pixel comparison against committed baselines to detect rendering changes from openhtmltopdf/PDFBox upgrades.
+   * Run with -Dpdf.baseline.update=true to regenerate the baselines when a change is intended.
+   */
+  @Test
+  public void testLabelPdfsMatchBaselines() {
+    assertAll(
+      () -> PdfBaselineAssertions.assertMatchesBaseline("culture-label-preview.pdf",
+        generatePdf(CULTURE_TEMPLATE, cultureLabelPayload())),
+      () -> PdfBaselineAssertions.assertMatchesBaseline("culture-label-multiple-preview.pdf",
+        generatePdf(CULTURE_TEMPLATE, multipleCultureLabelPayload())),
+      () -> PdfBaselineAssertions.assertMatchesBaseline("extract-label-preview.pdf",
+        generatePdf(EXTRACT_TEMPLATE, extractLabelPayload()))
+    );
+  }
+
+  private byte[] generatePdf(String templateName, Map<String, Object> payload) throws IOException {
+    Writer writer = new StringWriter();
+    freemarkerReportGenerator.generateReport(templateName, payload, writer);
+
+    ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+    pdfGenerator.generatePDF(writer.toString(),
+      Path.of("target").toAbsolutePath().toUri().toString(), outputStream);
+    return outputStream.toByteArray();
+  }
+
+  private static Map<String, Object> cultureLabelPayload() {
+    return Map.of("elements", List.of(Map.of("data", Map.of("attributes", Map.of(
+      "effectiveScientificName", "Fusarium poae",
+      "materialSampleName", "CHEM1234B",
+      "preparationDate", "2022-11-04",
+      "materialSampleType", "CULTURE_STRAIN"
+    )))));
+  }
+
+  private static Map<String, Object> multipleCultureLabelPayload() {
+    List<Map<String, Object>> elements = IntStream.rangeClosed(1, 7)
+      .mapToObj(index -> Map.<String, Object>of(
+        "data", Map.of("attributes", Map.of(
+          "effectiveScientificName", "Fusarium poae",
+          "materialSampleName", "CHEM" + index + "A",
+          "preparationDate", "2022-11-04",
+          "materialSampleType", "CULTURE_STRAIN"))))
+      .toList();
+    return Map.of("elements", elements);
+  }
+
+  private static Map<String, Object> extractLabelPayload() {
+    return Map.of("elements", List.of(Map.of("data", Map.of("attributes", Map.of(
+      "effectiveScientificName", "Fusarium poae Fusarium sporotrichioides LONGNAMEEND",
+      "materialSampleName", "DNA1234B",
+      "materialSampleType", "MOLECULAR_SAMPLE",
+      "preparationManagedAttributes", Map.of("inoculation_date_date", "2022-11-04"),
+      "identifiers", List.of(
+        Map.of("type", "other_id", "value", "OTHER-1"),
+        Map.of("type", "tube_id", "value", "TUBE-5678-LONGTUBEIDVALUE"))
+    )))));
   }
 
   @Setter

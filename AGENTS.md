@@ -29,6 +29,7 @@
 - The generated file is downloaded from `GET /api/v1/file/{uuid}`; the default download type is `LABEL`. Keep report/label generation and download behavior consistent when changing filenames or output formats.
 - Freemarker's configured loader is `classpath:/templates/`, while `ReportTemplateFileService` downloads templates to the configured template folder. Check how a template is made visible to Freemarker before assuming downloaded templates are available at render time.
 - `FreemarkerReportGeneratorIT` covers the culture vial-top label template and generates a single and multi PDF preview under `target/`; use it when changing that template's content or layout.
+- The label PDF previews are compared pixel by pixel (PDFBox rendering at 300 DPI) against baselines in `src/test/resources/pdf-baselines/` to detect output changes from openhtmltopdf/PDFBox upgrades. On mismatch, expected/actual/red-pixel diff PNGs are written to `target/pdf-baseline-diff/`. If a change is intended, regenerate the baselines with `-Dpdf.baseline.update=true` and review them before committing.
 
 ## Validation
 
